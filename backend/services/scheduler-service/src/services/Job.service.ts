@@ -187,9 +187,9 @@ class JobService {
     return job;
   }
 
-  async listJobs(filters: any): Promise<Job[] | []> {
-    const jobs = await jobRepository.listJobs(filters);
-    return jobs;
+  async listJobs(filters: any): Promise<{ jobs: Job[] | []; total: number }> {
+    const { rows, count } = await jobRepository.listJobs(filters);
+    return { jobs: rows, total: count };
   }
 
   async jobById(id: string): Promise<Job | null> {

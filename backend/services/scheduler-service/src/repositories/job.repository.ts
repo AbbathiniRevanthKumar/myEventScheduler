@@ -14,8 +14,8 @@ class JobRepository {
     status?: JobStatus;
     limit?: number;
     offset?: number;
-  }): Promise<Job[]> {
-    return Job.findAll({
+  }): Promise<{ rows: Job[]; count: number }> {
+    return Job.findAndCountAll({
       where: {
         ...(filters.status && { status: filters.status }),
         isActive: true,
