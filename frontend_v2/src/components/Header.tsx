@@ -1,10 +1,12 @@
-import { BellRingIcon, Radio, Search } from "lucide-react";
+import { BellRingIcon, Radio, RadioOff, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-type Props = {};
+type Props = {
+  status: string;
+};
 
-const Header = (_props: Props) => {
+const Header = ({ status }: Props) => {
   return (
     <header className="fixed top-0 left-64 right-0 h-16 bg-bg border-b border-border px-6 flex items-center justify-between z-50">
       {/* Search */}
@@ -24,15 +26,34 @@ const Header = (_props: Props) => {
       {/* Actions */}
       <div className="flex items-center gap-4">
         {/* Live status */}
-        <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-lg">
-          <Radio
-            size={18}
-            className="text-completed animate-pulse"
-          />
+        <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-lg text-completed">
+          {status === "CONNECTED" && (
+            <>
+              <Radio size={18} className=" animate-pulse" />
+              <span className="text-sm">Live</span>{" "}
+            </>
+          )}
 
-          <span className="text-completed font-semibold text-sm">
-            Live
-          </span>
+          {status === "CONNECTING" && (
+            <>
+              <Radio size={18} className=" animate-pulse" />
+              <span className="text-sm">Connecting....</span>{" "}
+            </>
+          )}
+
+          {status === "RECONNECTING" && (
+            <>
+              <Radio size={18} className=" animate-pulse" />
+              <span className="text-sm">Reconnecting.....</span>{" "}
+            </>
+          )}
+
+          {status === "DISCONNECTED" && (
+            <div className="text-failed flex gap-2">
+              <RadioOff size={18} className=" animate-pulse" />
+              <span className="text-sm">DISCONNECTED</span>{" "}
+            </div>
+          )}
         </div>
 
         {/* Notifications */}

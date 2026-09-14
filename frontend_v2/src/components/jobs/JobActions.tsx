@@ -9,12 +9,34 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Button } from "@/components/ui/button";
+import { useRetryJob } from "@/hooks/useRetryJob";
 
 type JobActionsProps = {
   jobId: string;
+  jobStatus: JobStatus;
 };
 
-const JobActions = ({ jobId }: JobActionsProps) => {
+type JobStatus =
+  | "PENDING"
+  | "RUNNING"
+  | "COMPLETED"
+  | "FAILED"
+  | "CANCELLED"
+  | "DEAD_LETTER";
+
+type JobAction = "view" | "edit" | "cancel" | "retry";
+
+const actionsByStatus: Record<JobStatus, JobAction[]> = {
+  PENDING: ["view", "edit", "cancel"],
+  RUNNING: ["view", "cancel"],
+  COMPLETED: ["view"],
+  FAILED: ["view", "retry"],
+  DEAD_LETTER: ["view", "retry"],
+  CANCELLED: ["view", "retry"],
+};
+
+const JobActions = ({ jobId, jobStatus }: JobActionsProps) => {
+  const retryJobMutation = useRetryJob();
   const handleView = () => {
     console.log("View job:", jobId);
   };
@@ -23,8 +45,9 @@ const JobActions = ({ jobId }: JobActionsProps) => {
     console.log("Edit job:", jobId);
   };
 
-  const handleRetry = () => {
+  const handleRetry = async () => {
     console.log("Retry job:", jobId);
+    await retryJobMutation.mutateAsync({ jobId });
   };
 
   const handleDelete = () => {
@@ -40,30 +63,37 @@ const JobActions = ({ jobId }: JobActionsProps) => {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={handleView}>
-          <Eye />
-          View
-        </DropdownMenuItem>
+        {actionsByStatus[jobStatus] &&
+          actionsByStatus[jobStatus].includes("view") && (
+            <DropdownMenuItem onClick={handleView}>
+              <Eye />
+              View
+            </DropdownMenuItem>
+          )}
 
-        <DropdownMenuItem onClick={handleEdit}>
-          <Pencil />
-          Edit
-        </DropdownMenuItem>
+        {actionsByStatus[`${jobStatus}`].includes("edit") && (
+          <DropdownMenuItem onClick={handleEdit}>
+            <Pencil />
+            Edit
+          </DropdownMenuItem>
+        )}
 
-        <DropdownMenuItem onClick={handleRetry}>
-          <RotateCcw />
-          Retry
-        </DropdownMenuItem>
+        {actionsByStatus[`${jobStatus}`].includes("retry") && (
+          <DropdownMenuItem onClick={handleRetry}>
+            <RotateCcw />
+            Retry
+          </DropdownMenuItem>
+        )}
 
-        <DropdownMenuSeparator />
-
-        <DropdownMenuItem
-          onClick={handleDelete}
-          className="text-destructive"
-        >
-          <Trash2 />
-          Delete
-        </DropdownMenuItem>
+        {/* {["RUNNING", "PENDING"].includes(jobStatus) && ( */}
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={handleDelete} className="text-destructive">
+            <Trash2 />
+            Delete
+          </DropdownMenuItem>
+        </>
+        {/* )} */}
       </DropdownMenuContent>
     </DropdownMenu>
   );

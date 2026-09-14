@@ -47,6 +47,7 @@ class JobService {
     jobEvents.emit("statusChanged", {
       jobId: updatedJob.id,
       status: updatedJob.status,
+      attempts : updatedJob.attempts,
       previousStatus: previousStatus,
       timestamp: new Date(),
     });
@@ -155,6 +156,19 @@ class JobService {
       attempts: 0,
       error: null,
     });
+    try {
+      await jobQueue.add(
+        job.type,
+        { jobId: job.id },
+        {
+          delay: Math.max(0, (job.runAt?.getTime() ?? Date.now()) - Date.now()),
+        },
+      );
+    } catch (error) {
+      logger.error("Error at queuing the job", error);
+      await jobRepository.updateJob(job.id, { status: "DEAD_LETTER" });
+      throw new CustomError("Error at job  queuing", 500, "JobCreationError");
+    }
     if (!updatedJob) {
       throw new CustomError("Failed to update Job", 500, "JobUpdateError");
     }

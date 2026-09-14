@@ -20,6 +20,7 @@ export const listJobsSchema = z.object({
   status: z
     .enum(["PENDING", "COMPLETED", "RUNNING", "FAILED", "DEAD_LETTER"])
     .optional(),
+  search : z.string().optional(),
 });
 
 export const jobIdSchema = z.object({

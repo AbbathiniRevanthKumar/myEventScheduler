@@ -38,7 +38,7 @@ export const jobColumnDefs:ColDef<Job>[] = [
     sortable: false,
     filter: false,
     cellRenderer: (params: ICellRendererParams<Job>) => (
-      <JobActions jobId={params.data!.id} />
+      <JobActions jobId={params.data!.id} jobStatus={params.data!.status} />
     ),
   },
 ];

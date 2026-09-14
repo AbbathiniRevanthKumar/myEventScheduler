@@ -21,11 +21,12 @@ class JobController {
 
   listJobs = asyncHandler(
     async (req: Request, res: Response, next: NextFunction) => {
-      const { status, limit, offset } = req.validated.query;
+      const { status, limit, offset,search } = req.validated.query;
       const jobs = await jobService.listJobs({
         status: status as JobStatus,
         limit: limit,
         offset: offset,
+        search:search
       });
       return ResponseHandler.success(res, jobs, "jobs", 200);
     },

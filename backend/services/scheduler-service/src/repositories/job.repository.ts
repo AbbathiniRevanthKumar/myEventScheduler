@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { Job, JobAttributes, JobCreationAttributes } from "../models/Job";
 import { JobStatus } from "@myeventscheduler/shared";
 
@@ -14,13 +15,20 @@ class JobRepository {
     status?: JobStatus;
     limit?: number;
     offset?: number;
+    search?: string;
   }): Promise<{ rows: Job[]; count: number }> {
     return Job.findAndCountAll({
       where: {
         ...(filters.status && { status: filters.status }),
+        ...(filters.search && {
+          [Op.or]: [
+            { name: { [Op.iLike]: `%${filters.search}%` } },
+            { type: { [Op.iLike]: `%${filters.search}%` } },
+          ],
+        }),
         isActive: true,
       },
-      order: [["createdAt", "DESC"]],
+      order: [["updatedAt", "DESC"]],
       limit: filters.limit ?? 50,
       offset: filters.offset ?? 0,
     });

@@ -5,6 +5,7 @@ import { useJobs } from "@/hooks/useJobs";
 import TableGrid from "../common/TableGrid";
 import { jobColumnDefs } from "@/utils/columnDefs/jobs";
 import type { Job } from "@/types/job.types";
+import { useDebounce } from "@/hooks/useDebounce";
 
 const CLIENT_DATA_THRESHOLD = 100;
 
@@ -16,17 +17,16 @@ type JobsTableProps = {
 const JobsTable = ({ search, status }: JobsTableProps) => {
   const jobsColDef = useMemo<ColDef<Job>[]>(() => jobColumnDefs, []);
 
+  const debouncedSearch = useDebounce(search, 500);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const offset = (page - 1) * pageSize;
-
   const { data, isLoading, isError, error } = useJobs({
-    search,
+    search: debouncedSearch,
     status,
     // Initially request pageSize
     limit: pageSize,
-    offset,
+    page: page,
   });
 
   const jobs = data?.rows ?? [];
@@ -54,7 +54,7 @@ const JobsTable = ({ search, status }: JobsTableProps) => {
       mode={mode}
       rowData={jobs}
       colDef={jobsColDef}
-      search={search}
+      search={debouncedSearch}
       pageSize={pageSize}
       totalRows={totalRows}
       currentPage={page}

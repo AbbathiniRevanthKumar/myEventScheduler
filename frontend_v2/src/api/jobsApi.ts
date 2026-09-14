@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import type { JobQueryParams } from "@/types/job.types";
+import type { JobQueryParams, JobRetryParams } from "@/types/job.types";
 
 export type CreateJobRequest = {
   name: string;
@@ -50,5 +50,18 @@ export const getJobs = async (params: JobQueryParams) => {
   } catch (error) {
     console.log(error);
     throw new Error("Fetching jobs error");
+  }
+};
+
+export const retryJob = async (params: JobRetryParams) => {
+  try {
+    const { jobId } = params;
+
+    const response = await api.post(`/jobs/${jobId}/retry`);
+    const data = response?.data ?? [];
+    return data;
+  } catch (error) {
+    console.log(error);
+    throw new Error("Error at retrying job");
   }
 };
