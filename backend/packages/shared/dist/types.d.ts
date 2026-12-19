@@ -4,4 +4,13 @@ export declare enum JOB_TYPES {
     "TRIGGER_API" = "trigger_api",
     "WEBHOOK_CALL" = "webook_call"
 }
+export declare enum JobEventType {
+    CREATED = "CREATED",
+    QUEUED = "QUEUED",
+    RUNNING = "RUNNING",
+    RETRYING = "RETRYING",
+    FAILED = "FAILED",
+    COMPLETED = "COMPLETED",
+    CANCELLED = "CANCELLED"
+}
 export declare const jobQueueName = "jobs";

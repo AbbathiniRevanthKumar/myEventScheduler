@@ -24,6 +24,7 @@ wss.on("connection", (ws: WebSocket) => {
 redisSubscriber.subscribe(
   "job-status-channel",
   "job-create-channel",
+  "job-event-create-channel",
   (err, count) => {
     if (err) {
       logger.error("Cannot subscribe", err);

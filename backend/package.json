@@ -5,7 +5,11 @@
         "services/*",
         "packages/*"
     ],
+    "scripts": {
+        "dev": "concurrently -n SCHEDULER,WORKER,NOTIFICATION -c blue,green,white \"npm run dev --workspace=scheduler-service\" \"npm run dev --workspace=worker-service\" \"npm run dev --workspace=notification-service\""
+    },
     "devDependencies": {
+        "concurrently": "^10.1.0",
         "typescript": "^5.9.2"
     }
 }

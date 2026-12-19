@@ -17,3 +17,8 @@ export type Job = {
   runAt: string;
   attempts: number;
 };
+
+
+export type JobParams = {
+  id : string;
+}

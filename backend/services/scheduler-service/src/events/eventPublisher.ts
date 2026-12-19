@@ -27,3 +27,15 @@ jobEvents.on("jobCreated", async (payload) => {
     logger.error("Failed to publish new job", error);
   }
 });
+
+jobEvents.on("jobEventCreated", async (payload) => {
+  try {
+    const data = {
+      type: "JOB_EVENT_CREATED",
+      payload: payload,
+    };
+    await redisPublisher.publish("job-event-create-channel", JSON.stringify(data));
+  } catch (error) {
+    logger.error("Failed to publish new job", error);
+  }
+});

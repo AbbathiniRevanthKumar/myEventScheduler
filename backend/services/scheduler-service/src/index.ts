@@ -1,5 +1,6 @@
 import app from "./app";
 import dotenv from "dotenv";
+import "./models/src";
 import { sequelize } from "./config/db";
 import logger from "./config/logger";
 

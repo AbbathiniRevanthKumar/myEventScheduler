@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
-import { Job, JobAttributes, JobCreationAttributes } from "../models/Job";
+import Job, { JobAttributes, JobCreationAttributes } from "../models/Job";
 import { JobStatus } from "@myeventscheduler/shared";
+import {JobEvent} from "../models/JobEvent";
 
 class JobRepository {
   async createJob(data: JobCreationAttributes): Promise<Job> {
@@ -8,7 +9,14 @@ class JobRepository {
   }
 
   async getJobById(id: string): Promise<Job | null> {
-    return Job.findByPk(id);
+    return Job.findByPk(id, {
+      include: [
+        {
+          model: JobEvent,
+          as: "events",
+        },
+      ],
+    });
   }
 
   async listJobs(filters: {

@@ -43,6 +43,7 @@ export const useJobWebSocket = () => {
       };
 
       ws.onmessage = (event) => {
+        // console.log(event);
         try {
           const message = JSON.parse(event.data);
           if (message.type === "JOB_CREATED") {
@@ -59,27 +60,61 @@ export const useJobWebSocket = () => {
               },
             );
           }
-          if (message.type === "JOB_STATUS_CHANGED") {
-            const { jobId, status: jobStatus } = message.payload;
+          if (message.type === "JOB_STATUS_CHANGE") {
+            const { jobId, status: jobStatus, attempts } = message.payload;
 
-            queryClient.setQueriesData({ queryKey: ["jobs"] }, (oldData:any) => {
-              if (!oldData) {
-                return oldData;
-              }
+            queryClient.setQueriesData(
+              { queryKey: ["jobs"] },
+              (oldData: any) => {
+                if (!oldData) {
+                  return oldData;
+                }
 
-              return {
-                ...oldData,
+                return {
+                  ...oldData,
 
-                rows: oldData.rows.map((job:Job) =>
-                  job.id === jobId
-                    ? {
-                        ...job,
-                        status: jobStatus,
-                      }
-                    : job,
-                ),
-              };
-            });
+                  rows: oldData.rows.map((job: Job) =>
+                    job.id === jobId
+                      ? {
+                          ...job,
+                          status: jobStatus,
+                          attempts: attempts,
+                        }
+                      : job,
+                  ),
+                };
+              },
+            );
+            queryClient.setQueriesData(
+              { queryKey: ["job", { id: jobId }] },
+              (oldData: any) => {
+                if (!oldData) return oldData;
+
+                return {
+                  ...oldData,
+
+                  status: jobStatus,
+                  attempts: attempts,
+                };
+              },
+            );
+          }
+          if (message.type === "JOB_EVENT_CREATED") {
+            const newEvent = message.payload;
+            queryClient.setQueriesData(
+              { queryKey: ["job", { id: newEvent.jobId }] },
+              (oldData: any) => {
+                console.log(oldData, "here");
+                if (!oldData) {
+                  return oldData;
+                }
+
+                return {
+                  ...oldData,
+                  events: [...(oldData.events ?? []), newEvent],
+                };
+              },
+            );
           }
         } catch (error) {
           console.error("Invalid WebSocket message:", error);

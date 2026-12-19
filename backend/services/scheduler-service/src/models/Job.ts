@@ -56,6 +56,14 @@ export class Job extends Model<JobAttributes, JobCreationAttributes> {
   declare createdAt: Date;
   declare updatedAt: Date;
   declare isActive: boolean;
+
+  static associate(models: any) {
+    Job.hasMany(models.JobEvent, {
+      foreignKey: "jobId",
+      sourceKey: "id",
+      as: "events",
+    });
+  }
 }
 
 Job.init(
@@ -136,8 +144,9 @@ Job.init(
     tableName: "jobs",
     timestamps: true,
     underscored: true,
-    indexes: [
-      
-    ],
+    indexes: [],
   },
 );
+
+
+export default Job;

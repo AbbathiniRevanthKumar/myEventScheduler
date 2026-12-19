@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "worker": "ts-node src/worker/worker.ts",
-    "worker-dev": "ts-node-dev --respawn --transpile-only src/worker/worker.ts",
+    "dev": "ts-node-dev --respawn --transpile-only src/worker/worker.ts",
     "build" : "tsc"
   },
   "keywords": [],

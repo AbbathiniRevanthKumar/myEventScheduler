@@ -8,7 +8,11 @@ import {
   InvalidTransitionError,
   NotFoundError,
 } from "../utils/error";
-import { JobStatus } from "@myeventscheduler/shared/types";
+import { JobEventType, JobStatus } from "@myeventscheduler/shared/types";
+import {
+  CreateJobEventParams,
+  jobEventRepository,
+} from "../repositories/jobevent.repository";
 
 const VALID_TRANSITIONS: Record<JobStatus, JobStatus[]> = {
   PENDING: ["RUNNING"],
@@ -47,7 +51,7 @@ class JobService {
     jobEvents.emit("statusChanged", {
       jobId: updatedJob.id,
       status: updatedJob.status,
-      attempts : updatedJob.attempts,
+      attempts: updatedJob.attempts,
       previousStatus: previousStatus,
       timestamp: new Date(),
     });
@@ -62,6 +66,18 @@ class JobService {
     return;
   }
 
+  private async storeJobEvent(details: CreateJobEventParams) {
+    try {
+      const jobEvent = await jobEventRepository.createJobEvent(details);
+      jobEvents.emit("jobEventCreated", jobEvent);
+    } catch (error: any) {
+      logger.error("Error at storing job event", {
+        jobDetails: details,
+        error: error.message ?? "Error",
+      });
+    }
+  }
+
   async startJob(id: string): Promise<Job | null> {
     //status from pending -> running
     //attempts++
@@ -74,6 +90,11 @@ class JobService {
     if (!updatedJob) {
       throw new CustomError("Failed to update Job", 500, "JobUpdateError");
     }
+
+    await this.storeJobEvent({
+      jobId: updatedJob.id,
+      eventType: JobEventType[updatedJob.status as JobEventType],
+    });
 
     this.notifyStatusChange(job.status, updatedJob);
     return updatedJob;
@@ -90,7 +111,10 @@ class JobService {
     if (!updatedJob) {
       throw new CustomError("Failed to update Job", 500, "JobUpdateError");
     }
-
+    await this.storeJobEvent({
+      jobId: updatedJob.id,
+      eventType: JobEventType[updatedJob.status as JobEventType],
+    });
     this.notifyStatusChange(job.status, updatedJob);
     return updatedJob;
   }
@@ -109,6 +133,15 @@ class JobService {
       throw new CustomError("Failed to update Job", 500, "JobUpdateError");
     }
     this.notifyStatusChange(job.status, failedJob);
+    await this.storeJobEvent({
+      jobId: failedJob.id,
+      eventType: JobEventType[failedJob.status as JobEventType],
+      metadata: {
+        error: error,
+        errored_at: new Date(),
+        attempt: failedJob.attempts,
+      },
+    });
 
     if (job.attempts < job.maxAttempts) {
       if (!this.canTransition("FAILED", "PENDING")) {
@@ -124,6 +157,11 @@ class JobService {
       if (!updatedJob) {
         throw new CustomError("Failed to update Job", 500, "JobUpdateError");
       }
+
+      await this.storeJobEvent({
+        jobId: updatedJob.id,
+        eventType: JobEventType[updatedJob.status as JobEventType],
+      });
 
       this.notifyStatusChange(failedJob.status, updatedJob);
 
@@ -141,7 +179,10 @@ class JobService {
     if (!updatedJob) {
       throw new CustomError("Failed to update Job", 500, "JobUpdateError");
     }
-
+    await this.storeJobEvent({
+      jobId: updatedJob.id,
+      eventType: JobEventType[updatedJob.status as JobEventType],
+    });
     this.notifyStatusChange(failedJob.status, updatedJob);
     return updatedJob;
   }
@@ -151,6 +192,13 @@ class JobService {
     //attempts to 0
     //status -> pending
     const job = await this.getJobOrThrow(id, "PENDING");
+    await this.storeJobEvent({
+      jobId: job.id,
+      eventType: JobEventType.RETRYING,
+      metadata: {
+        attempt: job.attempts,
+      },
+    });
     const updatedJob = await jobRepository.updateJob(id, {
       status: "PENDING",
       attempts: 0,
@@ -172,7 +220,10 @@ class JobService {
     if (!updatedJob) {
       throw new CustomError("Failed to update Job", 500, "JobUpdateError");
     }
-
+    await this.storeJobEvent({
+      jobId: job.id,
+      eventType: JobEventType[updatedJob.status as JobEventType],
+    });
     this.notifyStatusChange(job.status, updatedJob);
     return updatedJob;
   }

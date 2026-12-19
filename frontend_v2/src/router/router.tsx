@@ -11,6 +11,7 @@ import Queues from "../pages/Queues";
 import Events from "../pages/Events";
 import System from "../pages/System";
 import AppLayout from "@/layout/AppLayout";
+import Job from "@/components/jobs/Job";
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +25,10 @@ export const router = createBrowserRouter([
       {
         path: "jobs",
         element: <Jobs />,
+      },
+      {
+        path: "jobs/:id",
+        element: <Job />,
       },
       {
         path: "api-keys",

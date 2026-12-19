@@ -10,13 +10,14 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { useRetryJob } from "@/hooks/useRetryJob";
+import { useNavigate } from "react-router-dom";
 
 type JobActionsProps = {
   jobId: string;
   jobStatus: JobStatus;
 };
 
-type JobStatus =
+export type JobStatus =
   | "PENDING"
   | "RUNNING"
   | "COMPLETED"
@@ -26,7 +27,7 @@ type JobStatus =
 
 type JobAction = "view" | "edit" | "cancel" | "retry";
 
-const actionsByStatus: Record<JobStatus, JobAction[]> = {
+export const actionsByStatus: Record<JobStatus, JobAction[]> = {
   PENDING: ["view", "edit", "cancel"],
   RUNNING: ["view", "cancel"],
   COMPLETED: ["view"],
@@ -37,8 +38,9 @@ const actionsByStatus: Record<JobStatus, JobAction[]> = {
 
 const JobActions = ({ jobId, jobStatus }: JobActionsProps) => {
   const retryJobMutation = useRetryJob();
+  const navigate = useNavigate();
   const handleView = () => {
-    console.log("View job:", jobId);
+    navigate(`/jobs/${jobId}`);
   };
 
   const handleEdit = () => {
@@ -46,7 +48,7 @@ const JobActions = ({ jobId, jobStatus }: JobActionsProps) => {
   };
 
   const handleRetry = async () => {
-    console.log("Retry job:", jobId);
+    // console.log("Retry job:", jobId);
     await retryJobMutation.mutateAsync({ jobId });
   };
 
