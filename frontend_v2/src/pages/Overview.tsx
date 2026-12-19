@@ -1,20 +1,14 @@
-
 import RecentJobs from "@/components/dashboard/RecentJobs";
 import StatCard from "@/components/dashboard/StatCard";
 import WorkerStatus from "@/components/dashboard/WorkerStatus";
+import { useJobsSummary } from "@/hooks/useJobsSummary";
 
-import {
-  Activity,
-  Clock3,
-  ListTodo,
-  XCircle,
-  RefreshCw,
-} from "lucide-react";
+import { Activity, Clock3, ListTodo, XCircle, RefreshCw } from "lucide-react";
 
 const Overview = () => {
+  const { isLoading, data, error } = useJobsSummary();
   return (
     <div className="space-y-8">
-
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -40,33 +34,31 @@ const Overview = () => {
             Job Statistics
           </h2>
 
-          <span className="text-xs text-text-secondary">
-            Current overview
-          </span>
+          <span className="text-xs text-text-secondary">Current overview</span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             title="Total Jobs"
-            value={128}
+            value={data?.totalJobs || 0}
             icon={<ListTodo size={19} />}
           />
 
           <StatCard
             title="Pending"
-            value={42}
+            value={data?.pendingJobs || 0}
             icon={<Clock3 size={19} />}
           />
 
           <StatCard
             title="Running"
-            value={8}
+            value={data?.runningJobs || 0}
             icon={<Activity size={19} />}
           />
 
           <StatCard
             title="Failed"
-            value={3}
+            value={data.failedJobs || 0}
             icon={<XCircle size={19} />}
           />
         </div>
@@ -85,12 +77,11 @@ const Overview = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-          <RecentJobs />
+          <RecentJobs jobs={data.recentJobs || []} />
 
           <WorkerStatus />
         </div>
       </section>
-
     </div>
   );
 };

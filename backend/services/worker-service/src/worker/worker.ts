@@ -5,6 +5,7 @@ import logger from "../config/logger";
 import { handler } from "../handlers";
 import { jobQueue } from "@myeventscheduler/shared";
 import { schedulerClient } from "../clients/schedulerClient";
+import emailTransporter from "../config/email";
 
 const jobProcessor = async (bullJob: Job) => {
   const { jobId } = bullJob.data;
@@ -50,6 +51,17 @@ const jobProcessor = async (bullJob: Job) => {
     }
   }
 };
+
+emailTransporter.verify()
+  .then(() => {
+    logger.info("SMTP connection successful");
+  })
+  .catch((error: any) => {
+    console.error("SMTP connection failed:", error);
+    console.error("Error code:", error.code);
+    console.error("Error command:", error.command);
+    console.error("Underlying errors:", error.errors);
+  });
 
 export const worker = new Worker(
   jobQueueName,

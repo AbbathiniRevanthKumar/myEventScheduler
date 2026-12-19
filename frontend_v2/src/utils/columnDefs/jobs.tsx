@@ -3,7 +3,7 @@ import JobStatusBadge from "@/components/jobs/JobStatusBadge";
 import type { Job } from "@/types/job.types";
 import type { ColDef, ICellRendererParams } from "ag-grid-community";
 
-export const jobColumnDefs:ColDef<Job>[] = [
+export const jobColumnDefs: ColDef<Job>[] = [
   {
     field: "name",
     headerName: "Name",
@@ -26,6 +26,9 @@ export const jobColumnDefs:ColDef<Job>[] = [
     field: "runAt",
     headerName: "Run At",
     flex: 1.3,
+    valueFormatter: (row:any) => {
+      return row.value ?  new Date(row.value).toLocaleString() : "-";
+    },
   },
   {
     field: "attempts",

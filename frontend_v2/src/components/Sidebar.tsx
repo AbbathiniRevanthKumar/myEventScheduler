@@ -8,13 +8,13 @@ const Sidebar = () => {
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-border bg-bg">
 
       {/* Logo */}
-      <div className="flex h-20 items-center gap-3 border-b border-border px-6">
+      <div className="flex h-16 items-center gap-3 border-b border-border px-6">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-primary text-white">
           <BriefcaseBusiness size={20} />
         </div>
 
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-text-primary">
+          <h1 className="text-lg font-bold tracking-wider text-text-primary">
             MyJobs
           </h1>
           <p className="text-[10px] font-medium uppercase tracking-[2px] text-text-secondary">
@@ -52,28 +52,28 @@ const Sidebar = () => {
       </nav>
 
       {/* Bottom Section */}
-      <div className="border-t border-border p-4">
+      <div className="border-t border-border py-3 px-4">
 
-        <SidebarItem
+        {/* <SidebarItem
           title="Settings"
           path="/settings"
           icon={Settings}
-        />
+        /> */}
 
         {/* User Profile */}
-        <button className="mt-4 flex w-full items-center gap-3 rounded-xl border border-border bg-surface/50 p-3 text-left transition-colors hover:bg-surface">
+        <button className="mt-4 flex w-full items-center gap-2 rounded-xl border border-border bg-surface/50 p-2 text-left transition-colors hover:bg-surface">
 
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-primary/15 text-sm font-bold text-accent-primary">
-            UN
+            DU
           </div>
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-text-primary">
-              User Name
+              Demo User
             </p>
 
             <p className="truncate text-xs text-text-secondary">
-              useremail@email.com
+              demoemail@email.com
             </p>
           </div>
 

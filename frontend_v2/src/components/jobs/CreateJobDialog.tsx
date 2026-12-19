@@ -48,7 +48,7 @@ const defaultValues: CreateJobFormValues = {
   name: "",
   description: "",
   type: "send_email",
-  runAt: undefined,
+  runAt: new Date(),
   maxAttempts: 3,
   payload: "{}",
 };
@@ -66,7 +66,7 @@ const CreateJobDialog = () => {
 
   const onSubmit = async (data: CreateJobFormValues) => {
     if (createJobMutation.isPending) return;
-
+    console.log(data,"heer run at");
     try {
       const job = {
         ...data,
@@ -237,7 +237,7 @@ const CreateJobDialog = () => {
                             </div>
                           </SelectItem>
 
-                          <SelectItem value="generate_report">
+                          {/* <SelectItem value="generate_report">
                             <div className="flex items-center gap-3">
                               <FileText size={17} />
                               <span>Generate Report</span>
@@ -256,7 +256,7 @@ const CreateJobDialog = () => {
                               <Globe size={17} />
                               <span>Trigger API</span>
                             </div>
-                          </SelectItem>
+                          </SelectItem> */}
                         </SelectContent>
                       </Select>
                     )}

@@ -10,7 +10,7 @@ const AppLayout = () => {
     <div className="min-h-screen bg-bg scrollbar-thumb-accent scrollbar-thin">
       <Sidebar />
       <Header status={status}/>
-      <main className="ml-64 pt-18 p-6">
+      <main className="ml-64 pt-24 p-6">
         <Outlet />
       </main>
       <Toaster/>

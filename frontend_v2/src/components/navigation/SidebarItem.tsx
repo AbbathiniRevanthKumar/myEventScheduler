@@ -35,7 +35,7 @@ const SidebarItem = ({
             className="shrink-0"
           />
 
-          <span>{title}</span>
+          <span>{title.charAt(0).toUpperCase()+title.slice(1)}</span>
 
           {isActive && (
             <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent-primary" />

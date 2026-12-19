@@ -13,7 +13,7 @@ export type Job = {
   id: string;
   name: string;
   type: string;
-  status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
+  status: JobStatus;
   runAt: string;
   attempts: number;
 };
@@ -22,3 +22,10 @@ export type Job = {
 export type JobParams = {
   id : string;
 }
+
+export type JobStatus =
+  | "PENDING"
+  | "RUNNING"
+  | "COMPLETED"
+  | "FAILED"
+  | "DEAD_LETTER";

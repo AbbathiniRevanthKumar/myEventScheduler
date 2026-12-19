@@ -28,33 +28,31 @@ const recentJobs = [
   },
 ];
 
-const RecentJobs = () => {
+const RecentJobs = ({ jobs = [] }) => {
   return (
     <Card className="bg-card border-border">
       <CardHeader>
-        <CardTitle className="text-text-primary">
-          Recent Jobs
-        </CardTitle>
+        <CardTitle className="text-text-primary">Recent Jobs</CardTitle>
       </CardHeader>
 
       <CardContent>
         <div className="space-y-3">
-          {recentJobs.map((job) => (
+          {jobs.map((job: any) => (
             <div
-              key={job.id}
+              key={job?.id}
               className="flex items-center justify-between rounded-lg border border-border p-3"
             >
               <div>
                 <div className="font-medium text-text-primary">
-                  {job.name}
+                  {job?.name || "Unknown"}
                 </div>
 
                 <div className="text-xs text-text-secondary mt-1">
-                  {job.type}
+                  {job?.type || "Unknown"}
                 </div>
               </div>
 
-              <JobStatusBadge status={job.status} />
+              <JobStatusBadge status={job?.status || "PENDING"} />
             </div>
           ))}
         </div>

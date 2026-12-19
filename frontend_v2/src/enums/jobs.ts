@@ -1,0 +1,7 @@
+export const JobStatus = {
+  PENDING : "PENDING",
+  RUNNING : "RUNNING",
+  COMPLETED : "COMPLETED",
+  FAILED : "FAILED",
+  DEAD_LETTER : "DEAD_LETTER"
+}
