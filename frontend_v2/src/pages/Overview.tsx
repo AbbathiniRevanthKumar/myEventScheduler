@@ -1,39 +1,96 @@
+
 import RecentJobs from "@/components/dashboard/RecentJobs";
 import StatCard from "@/components/dashboard/StatCard";
 import WorkerStatus from "@/components/dashboard/WorkerStatus";
-import { ActivityIcon, Clock3, ListTodo, XCircle } from "lucide-react";
+
+import {
+  Activity,
+  Clock3,
+  ListTodo,
+  XCircle,
+  RefreshCw,
+} from "lucide-react";
 
 const Overview = () => {
   return (
-    <div className="space-y-6 ">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary">Overview</h1>
+    <div className="space-y-8">
 
-        <p className="mt-1 text-text-secondary">
-          Monitor your job scheduler and workers.
-        </p>
+      {/* Page Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary">
+            Overview
+          </h1>
+
+          <p className="mt-1 text-sm text-text-secondary">
+            Monitor your job scheduler and worker activity.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-text-secondary">
+          <Activity size={15} className="text-completed" />
+          System monitoring
+        </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Total Jobs"
-          value={128}
-          icon={<ListTodo size={18} />}
-        />
+      {/* Statistics */}
+      <section>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-text-primary">
+            Job Statistics
+          </h2>
 
-        <StatCard title="Pending" value={42} icon={<Clock3 size={18} />} />
+          <span className="text-xs text-text-secondary">
+            Current overview
+          </span>
+        </div>
 
-        <StatCard title="Running" value={8} icon={<ActivityIcon size={18} />} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="Total Jobs"
+            value={128}
+            icon={<ListTodo size={19} />}
+          />
 
-        <StatCard title="Failed" value={3} icon={<XCircle size={18} />} />
-      </div>
+          <StatCard
+            title="Pending"
+            value={42}
+            icon={<Clock3 size={19} />}
+          />
 
-       {/* Recent jobs */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <RecentJobs />
+          <StatCard
+            title="Running"
+            value={8}
+            icon={<Activity size={19} />}
+          />
 
-        <WorkerStatus/>
-      </div>
+          <StatCard
+            title="Failed"
+            value={3}
+            icon={<XCircle size={19} />}
+          />
+        </div>
+      </section>
+
+      {/* Monitoring */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold text-text-primary">
+            System Monitoring
+          </h2>
+
+          <p className="mt-1 text-xs text-text-secondary">
+            Track recent executions and worker health.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <RecentJobs />
+
+          <WorkerStatus />
+        </div>
+      </section>
+
     </div>
   );
 };

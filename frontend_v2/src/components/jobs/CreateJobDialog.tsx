@@ -1,8 +1,17 @@
+
 import { useState } from "react";
-import { FileText, Globe, Mail, Plus, Webhook } from "lucide-react";
+import {
+  FileText,
+  Globe,
+  Mail,
+  Plus,
+  Webhook,
+  Loader2,
+} from "lucide-react";
 
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,28 +36,36 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { createJobSchema, type CreateJobFormValues } from "./jobSchema";
+import {
+  createJobSchema,
+  type CreateJobFormValues,
+} from "./jobSchema";
+
 import DateTimePicker from "../common/DateTimePicker";
 import { useCreateJob } from "@/hooks/useCreateJob";
 
+const defaultValues: CreateJobFormValues = {
+  name: "",
+  description: "",
+  type: "send_email",
+  runAt: undefined,
+  maxAttempts: 3,
+  payload: "{}",
+};
+
 const CreateJobDialog = () => {
   const [open, setOpen] = useState(false);
+
   const createJobMutation = useCreateJob();
 
   const form = useForm<CreateJobFormValues>({
     resolver: zodResolver(createJobSchema),
-
-    defaultValues: {
-      name: "",
-      description: "",
-      type: "send_email",
-      runAt: undefined,
-      maxAttempts: 3,
-      payload: "{}",
-    },
+    defaultValues,
+    mode: "onSubmit",
   });
 
   const onSubmit = async (data: CreateJobFormValues) => {
+    if (createJobMutation.isPending) return;
 
     try {
       const job = {
@@ -58,21 +75,37 @@ const CreateJobDialog = () => {
         payload: JSON.parse(data.payload),
       };
 
-      console.log("Creating job:", job);
-      const result = await createJobMutation.mutateAsync(job);
-      console.log("Job created successfully", result);
+      await createJobMutation.mutateAsync(job);
 
-      form.reset();
+      toast.success("Job created successfully");
+
+      form.reset(defaultValues);
       setOpen(false);
     } catch (error) {
       console.error("Failed to create job:", error);
-    } 
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to create job. Please try again."
+      );
+    }
+  };
+
+  const handleOpenChange = (value: boolean) => {
+    if (createJobMutation.isPending) return;
+
+    setOpen(value);
+
+    if (!value) {
+      form.reset(defaultValues);
+    }
   };
 
   return (
     <Drawer
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       showSwipeHandle={false}
       swipeDirection="right"
     >
@@ -88,19 +121,20 @@ const CreateJobDialog = () => {
       <DrawerContent
         className="
           ml-auto
-          my-4
-          w-[170]
+          h-screen
+          w-full
+          max-w-xl
           rounded-none
-          border
+          border-l
           border-border
           bg-background
-          scrollbar-thumb-border
         "
       >
         {/* Header */}
-
-        <DrawerHeader className="border-b border-border px-6 py-5">
-          <DrawerTitle className="text-xl">Create Job</DrawerTitle>
+        <DrawerHeader className="shrink-0 border-b border-border px-6 py-5">
+          <DrawerTitle className="text-xl">
+            Create Job
+          </DrawerTitle>
 
           <DrawerDescription>
             Configure a new job and schedule when it should run.
@@ -108,17 +142,14 @@ const CreateJobDialog = () => {
         </DrawerHeader>
 
         {/* Form */}
-
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="flex-1 overflow-y-auto px-6 py-6">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 scrollbar-thumb-accent scrollbar-thin">
             <div className="space-y-7">
-              {/* ============================= */}
-              {/* Basic Information */}
-              {/* ============================= */}
 
+              {/* Basic Information */}
               <section className="space-y-4">
                 <div>
                   <h3 className="text-sm font-semibold text-text-primary">
@@ -131,7 +162,6 @@ const CreateJobDialog = () => {
                 </div>
 
                 {/* Job Name */}
-
                 <div className="space-y-2">
                   <Label htmlFor="name">Job Name</Label>
 
@@ -139,6 +169,7 @@ const CreateJobDialog = () => {
                     id="name"
                     placeholder="generate-monthly-report"
                     {...form.register("name")}
+                    aria-invalid={!!form.formState.errors.name}
                   />
 
                   {form.formState.errors.name && (
@@ -149,7 +180,6 @@ const CreateJobDialog = () => {
                 </div>
 
                 {/* Description */}
-
                 <div className="space-y-2">
                   <Label htmlFor="description">Description</Label>
 
@@ -168,10 +198,7 @@ const CreateJobDialog = () => {
                 </div>
               </section>
 
-              {/* ============================= */}
               {/* Job Configuration */}
-              {/* ============================= */}
-
               <section className="space-y-4">
                 <div>
                   <h3 className="text-sm font-semibold text-text-primary">
@@ -184,8 +211,7 @@ const CreateJobDialog = () => {
                 </div>
 
                 {/* Job Type */}
-
-                <div className="space-y-2 ">
+                <div className="space-y-2">
                   <Label htmlFor="type">Job Type</Label>
 
                   <Controller
@@ -244,12 +270,13 @@ const CreateJobDialog = () => {
                 </div>
 
                 {/* Max Attempts + Run At */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-                <div className="grid grid-cols-1 gap-4">
                   {/* Max Attempts */}
-
                   <div className="space-y-2">
-                    <Label htmlFor="maxAttempts">Max Attempts</Label>
+                    <Label htmlFor="maxAttempts">
+                      Max Attempts
+                    </Label>
 
                     <Input
                       id="maxAttempts"
@@ -259,6 +286,7 @@ const CreateJobDialog = () => {
                       {...form.register("maxAttempts", {
                         valueAsNumber: true,
                       })}
+                      aria-invalid={!!form.formState.errors.maxAttempts}
                     />
 
                     <p className="text-xs text-text-secondary">
@@ -273,7 +301,6 @@ const CreateJobDialog = () => {
                   </div>
 
                   {/* Run At */}
-
                   <div className="space-y-2">
                     <Label htmlFor="runAt">Run At</Label>
 
@@ -301,10 +328,7 @@ const CreateJobDialog = () => {
                 </div>
               </section>
 
-              {/* ============================= */}
               {/* Job Payload */}
-              {/* ============================= */}
-
               <section className="space-y-4">
                 <div>
                   <h3 className="text-sm font-semibold text-text-primary">
@@ -316,8 +340,6 @@ const CreateJobDialog = () => {
                   </p>
                 </div>
 
-                {/* Payload */}
-
                 <div className="space-y-2">
                   <Label htmlFor="payload">JSON Payload</Label>
 
@@ -326,17 +348,18 @@ const CreateJobDialog = () => {
                     rows={10}
                     spellCheck={false}
                     className="
-                      resize-none
+                      resize-y
                       bg-muted/30
                       font-mono
                       text-sm
                       leading-6
                     "
                     placeholder={`{
-                      "email": "user@example.com",
-                      "subject": "Welcome"
-                    }`}
+  "email": "user@example.com",
+  "subject": "Welcome"
+}`}
                     {...form.register("payload")}
+                    aria-invalid={!!form.formState.errors.payload}
                   />
 
                   {form.formState.errors.payload && (
@@ -348,14 +371,13 @@ const CreateJobDialog = () => {
               </section>
 
               {/* Example */}
-
               <div className="rounded-lg border border-border bg-muted/30 p-4">
                 <div className="mb-2 text-xs font-medium text-text-primary">
                   Example payload
                 </div>
 
                 <pre className="overflow-x-auto text-xs leading-5 text-text-secondary">
-                  {`{
+{`{
   "email": "user@example.com",
   "subject": "Welcome"
 }`}
@@ -365,13 +387,12 @@ const CreateJobDialog = () => {
           </div>
 
           {/* Footer */}
-
-          <DrawerFooter className="border-t border-border bg-card px-6 py-4">
+          <DrawerFooter className="shrink-0 border-t border-border bg-card px-6 py-4">
             <div className="flex w-full justify-end gap-3">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setOpen(false)}
+                onClick={() => handleOpenChange(false)}
                 disabled={createJobMutation.isPending}
               >
                 Cancel
@@ -382,7 +403,17 @@ const CreateJobDialog = () => {
                 disabled={createJobMutation.isPending}
                 className="bg-accent-primary hover:bg-accent-hover"
               >
-                {createJobMutation.isPending ? "Creating..." : "Create Job"}
+                {createJobMutation.isPending ? (
+                  <>
+                    <Loader2 size={16} className="mr-2 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Plus size={16} className="mr-2" />
+                    Create Job
+                  </>
+                )}
               </Button>
             </div>
           </DrawerFooter>

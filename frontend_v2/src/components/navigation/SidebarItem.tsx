@@ -1,3 +1,4 @@
+
 import { NavLink } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 
@@ -15,19 +16,32 @@ const SidebarItem = ({
   return (
     <NavLink
       to={path}
+      end={path === "/"}
       className={({ isActive }) =>
-        `flex items-center gap-3 p-2 rounded mb-1 transition-colors ${
+        `group relative flex items-center gap-3 px-3 py-2.5
+        rounded-lg mb-1 text-sm font-medium transition-all duration-200
+        ${
           isActive
-            ? "bg-accent-primary text-white"
-            : "text-white/40 hover:bg-accent-hover hover:text-white"
+            ? "bg-accent-primary/15 text-accent-primary"
+            : "text-text-secondary hover:bg-surface hover:text-text-primary"
         }`
       }
     >
-      <Icon size={18} />
+      {({ isActive }) => (
+        <>
+          <Icon
+            size={19}
+            strokeWidth={isActive ? 2.3 : 1.8}
+            className="shrink-0"
+          />
 
-      <span className="capitalize font-semibold">
-        {title}
-      </span>
+          <span>{title}</span>
+
+          {isActive && (
+            <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent-primary" />
+          )}
+        </>
+      )}
     </NavLink>
   );
 };

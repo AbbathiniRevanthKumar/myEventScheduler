@@ -1,67 +1,87 @@
-import { Settings } from "lucide-react";
+import { Settings, ChevronDown, BriefcaseBusiness } from "lucide-react";
 
 import SidebarItem from "./navigation/SidebarItem";
 import { menuGroup } from "./navigation/menuConfig";
 
 const Sidebar = () => {
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-bg p-4 flex flex-col border-r border-border">
-      
+    <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-border bg-bg">
+
       {/* Logo */}
-      <div className="flex items-center gap-3 font-bold mb-6">
-        <div className="text-accent-primary rounded-full h-6 w-6 text-center border-2 border-accent-primary flex items-center justify-center">
-          $
+      <div className="flex h-20 items-center gap-3 border-b border-border px-6">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-primary text-white">
+          <BriefcaseBusiness size={20} />
         </div>
 
-        <div className="text-text-primary tracking-wide">
-          MyJobs
+        <div>
+          <h1 className="text-lg font-bold tracking-tight text-text-primary">
+            MyJobs
+          </h1>
+          <p className="text-[10px] font-medium uppercase tracking-[2px] text-text-secondary">
+            Workspace
+          </p>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 mt-8">
-        {Object.entries(menuGroup).map(([group, menus]) => (
-          <div
-            key={group}
-            className="text-white/40 mb-6"
-          >
-            <div className="uppercase text-xs mb-2 font-semibold">
-              {group}
-            </div>
+      <nav className="scrollbar-thumb-accent scrollbar-thin flex-1 overflow-y-auto px-4 py-7">
+{/* 
+        <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[1.5px] text-text-secondary">
+          Main Menu
+        </p> */}
 
-            {menus.map((menu) => (
-              <SidebarItem
-                key={menu.path}
-                title={menu.title}
-                path={menu.path}
-                icon={menu.icon}
-              />
-            ))}
+        {Object.entries(menuGroup).map(([group, menus]) => (
+          <div key={group} className="mb-7">
+
+            <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-widest text-text-secondary">
+              {group}
+            </p>
+
+            <div className="space-y-1">
+              {menus.map((menu) => (
+                <SidebarItem
+                  key={menu.path}
+                  title={menu.title}
+                  path={menu.path}
+                  icon={menu.icon}
+                />
+              ))}
+            </div>
           </div>
         ))}
       </nav>
 
-      {/* Bottom */}
-      <div>
+      {/* Bottom Section */}
+      <div className="border-t border-border p-4">
+
         <SidebarItem
           title="Settings"
           path="/settings"
           icon={Settings}
         />
 
-        <div className="flex gap-2 items-center mt-4">
-          <div className="h-10 w-10 rounded-full bg-surface border border-border shrink-0" />
+        {/* User Profile */}
+        <button className="mt-4 flex w-full items-center gap-3 rounded-xl border border-border bg-surface/50 p-3 text-left transition-colors hover:bg-surface">
 
-          <div className="flex flex-col">
-            <div className="text-white">
-              User Name
-            </div>
-
-            <div className="text-white/20 text-xs">
-              useremail@email.com
-            </div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-primary/15 text-sm font-bold text-accent-primary">
+            UN
           </div>
-        </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-text-primary">
+              User Name
+            </p>
+
+            <p className="truncate text-xs text-text-secondary">
+              useremail@email.com
+            </p>
+          </div>
+
+          <ChevronDown
+            size={16}
+            className="shrink-0 text-text-secondary"
+          />
+        </button>
       </div>
     </aside>
   );
